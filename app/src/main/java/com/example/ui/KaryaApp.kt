@@ -432,9 +432,19 @@ private fun ChatTimeline(
     }
 
     val itemCount = messages.size + if (aiUiState !is AiUiState.Idle) 1 else 0
-    LaunchedEffect(itemCount, (aiUiState as? AiUiState.Streaming)?.text?.length) {
+    LaunchedEffect(itemCount, aiUiState is AiUiState.Streaming) {
         if (itemCount > 0) {
-            listState.animateScrollToItem(itemCount - 1)
+            if (aiUiState is AiUiState.Streaming) {
+                listState.scrollToItem(itemCount - 1)
+            } else {
+                listState.animateScrollToItem(itemCount - 1)
+            }
+        }
+    }
+
+    LaunchedEffect((aiUiState as? AiUiState.Streaming)?.text?.length) {
+        if (aiUiState is AiUiState.Streaming && itemCount > 0) {
+            listState.scrollToItem(itemCount - 1)
         }
     }
 
